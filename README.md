@@ -22,7 +22,7 @@
 | --- | --- |
 | 統一身分來源 | Keycloak 作為 IdP（PostgreSQL 持久化），所有服務只信任 Keycloak 簽發的 token |
 | 第三方登入 | 透過 Keycloak 串接 Google Identity Provider，使用者可用 Google 帳號登入，系統不保存外部密碼 |
-| API 存取控管 | 各微服務作為 OAuth2 Resource Server，驗證 JWT 簽章與有效期限後才放行，未帶 token 一律 401；Keycloak realm 角色映射為 Spring Security 權限（`ROLE_*`），作為後續角色控管的基礎 |
+| API 存取控管 | 各微服務作為 OAuth2 Resource Server，驗證 JWT 簽章與有效期限後才放行，未帶 token 一律 401；Keycloak realm 角色映射為 Spring Security 權限（`ROLE_*`），依角色控管 API（例如修改訂單狀態僅限 admin，一般使用者回 403），並以自動化測試驗證 |
 | 無狀態驗證 | Session 設為 STATELESS，不在服務端保存登入狀態，水平擴展時不需要共享 session |
 | 單一入口 | Kubernetes Gateway API 作為唯一對外入口，內部服務不直接暴露 |
 | 資料隔離 | 每個微服務擁有自己的資料庫（Database per Service），服務間不直接存取彼此的資料 |
