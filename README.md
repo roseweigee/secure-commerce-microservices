@@ -4,7 +4,7 @@
 >
 > 一個以「安全設計」為核心的電商微服務系統：統一身分認證、服務間權限控管、分散式交易一致性，並以 GitOps 完整部署到 Kubernetes。
 >
-> `Spring Boot 3` · `Keycloak (OIDC / JWT)` · `Kafka` · `Redis` · `MySQL` · `Kubernetes Gateway API` · `ArgoCD` · `Prometheus` · `Grafana` · `Loki`
+> `Spring Boot 3` · `Keycloak (OIDC / JWT)` · `Kafka` · `Redis` · `MySQL` · `Kubernetes Gateway API` · `ArgoCD` · `Prometheus` · `Grafana` · `Loki` · `Jaeger`
 
 ---
 
@@ -12,7 +12,7 @@
 
 電商系統同時面對三類挑戰：
 
-1. **身分與存取控管**：使用者、管理者、各微服務都要存取 API，必須有統一的身分來源、清楚的權限邊界，而不是每個服務各自管帳密
+1. **身分與存取控管**：使用者、管理者、各微服務都要存取 API，必須有統一的身分來源與清楚的權限邊界，而不是每個服務各自管帳密
 2. **分散式交易一致性**：付款失敗時，訂單、庫存、出貨必須一起回滾，不能出現扣了庫存卻沒成立訂單
 3. **高併發下的正確性**：大量同時下單時庫存不能超賣
 
@@ -22,7 +22,8 @@
 | --- | --- |
 | 統一身分來源 | Keycloak 作為 IdP（PostgreSQL 持久化），所有服務只信任 Keycloak 簽發的 token |
 | 第三方登入 | 透過 Keycloak 串接 Google Identity Provider，使用者可用 Google 帳號登入，系統不保存外部密碼 |
-| API 存取控管 | OIDC 取得 JWT，各微服務作為 Resource Server 驗證簽章、有效期限與角色後才放行；未帶 token 一律 401 |
+| API 存取控管 | 各微服務作為 OAuth2 Resource Server，驗證 JWT 簽章與有效期限後才放行，未帶 token 一律 401；Keycloak realm 角色映射為 Spring Security 權限（`ROLE_*`），作為後續角色控管的基礎 |
+| 無狀態驗證 | Session 設為 STATELESS，不在服務端保存登入狀態，水平擴展時不需要共享 session |
 | 單一入口 | Kubernetes Gateway API 作為唯一對外入口，內部服務不直接暴露 |
 | 資料隔離 | 每個微服務擁有自己的資料庫（Database per Service），服務間不直接存取彼此的資料 |
 | 交付安全 | 所有變更經由 Git 與 ArgoCD 同步部署，不在叢集上直接手動修改，變更可追溯、可回滾 |
