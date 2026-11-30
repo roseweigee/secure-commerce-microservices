@@ -41,10 +41,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Resolve Maven dependencies first (cached between runs), so Trivy reads them
+      # from the local ~/.m2 instead of hammering Maven Central (which returned 429).
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: "**/pom.xml"
+      - name: Resolve Maven dependencies
+        run: |
+          for svc in user-service order-service payment-service inventory-service shipping-service box-calculation-service; do
+            echo "== $svc"
+            (cd "$svc" && mvn -q -B dependency:resolve dependency:resolve-plugins) || echo "WARN: $svc dependencies not fully resolved"
+          done
       - name: Trivy dependencies + K8s/Dockerfile config
         run: |
-          docker run --rm -v "$PWD:/src" -w /src aquasec/trivy:latest \
-            fs --scanners vuln,misconfig --severity HIGH,CRITICAL \
+          docker run --rm -v "$PWD:/src" -v "$HOME/.m2:/root/.m2" -w /src aquasec/trivy:latest \
+            fs --scanners vuln,misconfig --severity HIGH,CRITICAL --offline-scan \
             --format table --output /src/trivy-fs-report.txt \
             --exit-code "$FAIL_ON_FINDINGS" .
       - name: Show report
