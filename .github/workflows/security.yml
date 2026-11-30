@@ -1,0 +1,115 @@
+name: security-scan
+
+# Five security scans on every push / PR.
+# Phase 1 (now): report only, to get a "before" baseline.
+# Phase 2 (after fixing): set FAIL_ON_FINDINGS to "1" so HIGH/CRITICAL findings block the build.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  FAIL_ON_FINDINGS: "0"
+
+jobs:
+  # 1. SAST: insecure code patterns (SQL injection, hard-coded secrets, weak crypto ...)
+  sast-semgrep:
+    runs-on: ubuntu-latest
+    container: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      - name: Semgrep (Java + OWASP Top 10)
+        run: |
+          semgrep scan --config p/java --config p/owasp-top-ten \
+            --severity ERROR --severity WARNING \
+            --metrics off --text --output semgrep-report.txt || true
+          cat semgrep-report.txt
+          if [ "$FAIL_ON_FINDINGS" = "1" ]; then
+            semgrep scan --config p/java --config p/owasp-top-ten --severity ERROR --metrics off --error
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: semgrep-report
+          path: semgrep-report.txt
+
+  # 2. SCA: known CVEs in dependencies (pom.xml)
+  # 5. Kubernetes / Dockerfile misconfiguration (root user, no limits, privileged ...)
+  sca-and-config-trivy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trivy dependencies + K8s/Dockerfile config
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig
+          severity: HIGH,CRITICAL
+          format: table
+          output: trivy-fs-report.txt
+          exit-code: ${{ env.FAIL_ON_FINDINGS }}
+      - name: Show report
+        if: always()
+        run: cat trivy-fs-report.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trivy-fs-report
+          path: trivy-fs-report.txt
+
+  # 3. Container image scan: OS packages and libraries inside each built image
+  image-trivy:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - user-service
+          - order-service
+          - payment-service
+          - inventory-service
+          - shipping-service
+          - box-calculation-service
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t local/${{ matrix.service }}:scan ./${{ matrix.service }}
+      - name: Trivy image scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: local/${{ matrix.service }}:scan
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: table
+          output: trivy-image-${{ matrix.service }}.txt
+          exit-code: ${{ env.FAIL_ON_FINDINGS }}
+      - name: Show report
+        if: always()
+        run: cat trivy-image-${{ matrix.service }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trivy-image-${{ matrix.service }}
+          path: trivy-image-${{ matrix.service }}.txt
+
+  # 4. Secret leaks: passwords / tokens / keys anywhere in Git history
+  secrets-gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Gitleaks (full history)
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest \
+            detect --source /repo --redact --verbose \
+            --report-format json --report-path /repo/gitleaks-report.json \
+            --exit-code "$FAIL_ON_FINDINGS"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gitleaks-report
+          path: gitleaks-report.json
