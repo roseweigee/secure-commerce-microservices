@@ -5,7 +5,7 @@ namespace: momo-system
 
 resources:
   - namespace.yaml
-  - secret.yaml
+  - sealed-secret.yaml
   - gateway/
   - keycloak/
   - services/

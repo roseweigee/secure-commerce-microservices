@@ -1,0 +1,6 @@
+# Historical leaks in old commits. All of these passwords were rotated on 2026-11-30
+# (now SealedSecrets / .env). Any NEW leak still fails the scan.
+20a97c7872fef70a50930b0fca87da79e3786071:k8s/base/keycloak.yaml:generic-api-key:142
+5684c322af99347087b6828f02fc2f2275e6e83c:docker-compose.yml:generic-api-key:60
+fd83f525d16566ccf63dad9b85fe6843fe1eb858:out/production/momo-microservices/docker-compose.yml:generic-api-key:60
+fd83f525d16566ccf63dad9b85fe6843fe1eb858:out/production/momo-microservices/k8s/base/keycloak/keycloak.yaml:generic-api-key:142

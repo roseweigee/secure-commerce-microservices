@@ -39,7 +39,7 @@ services:
     environment:
       POSTGRES_DB: keycloak
       POSTGRES_USER: keycloak
-      POSTGRES_PASSWORD: keycloak_secret   # 正式環境請換成 secret/vault
+      POSTGRES_PASSWORD: ${KC_DB_PASSWORD}   # 正式環境請換成 secret/vault
     volumes:
       - keycloak-db-data:/var/lib/postgresql/data
     healthcheck:
@@ -59,11 +59,11 @@ services:
       KC_DB: postgres
       KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
       KC_DB_USERNAME: keycloak
-      KC_DB_PASSWORD: keycloak_secret
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD}
 
       # Admin credentials
       KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: admin
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
 
       # Hostname (讓 Keycloak 知道對外的 URL，Google redirect_uri 才會正確)
       KC_HOSTNAME: localhost          # 換成你的 domain 或 IP
@@ -85,10 +85,10 @@ services:
   mysql-user:
     image: mysql:8.0
     environment:
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: userdb
       MYSQL_USER: user_svc
-      MYSQL_PASSWORD: user_pass
+      MYSQL_PASSWORD: ${USER_DB_PASS}
     ports:
       - "3307:3306"
     volumes:
@@ -100,10 +100,10 @@ services:
   mysql-order:
     image: mysql:8.0
     environment:
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: orderdb
       MYSQL_USER: order_svc
-      MYSQL_PASSWORD: order_pass
+      MYSQL_PASSWORD: ${ORDER_DB_PASS}
     ports:
       - "3308:3306"
     volumes:
@@ -115,10 +115,10 @@ services:
   mysql-shipping:
     image: mysql:8.0
     environment:
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: shippingdb
       MYSQL_USER: shipping_svc
-      MYSQL_PASSWORD: shipping_pass
+      MYSQL_PASSWORD: ${SHIPPING_DB_PASS}
     ports:
       - "3309:3306"
     volumes:
@@ -137,7 +137,7 @@ services:
       SERVER_PORT: 8081
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql-user:3306/userdb?useSSL=false&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: user_svc
-      SPRING_DATASOURCE_PASSWORD: user_pass
+      SPRING_DATASOURCE_PASSWORD: ${USER_DB_PASS}
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak:8080/realms/momo-realm
     depends_on:
       - mysql-user
@@ -153,7 +153,7 @@ services:
       SERVER_PORT: 8082
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql-order:3306/orderdb?useSSL=false&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: order_svc
-      SPRING_DATASOURCE_PASSWORD: order_pass
+      SPRING_DATASOURCE_PASSWORD: ${ORDER_DB_PASS}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       SPRING_DATA_REDIS_HOST: redis
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak:8080/realms/momo-realm
@@ -175,7 +175,7 @@ services:
       SERVER_PORT: 8083
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql-shipping:3306/shippingdb?useSSL=false&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: shipping_svc
-      SPRING_DATASOURCE_PASSWORD: shipping_pass
+      SPRING_DATASOURCE_PASSWORD: ${SHIPPING_DB_PASS}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak:8080/realms/momo-realm
     depends_on:
@@ -189,10 +189,10 @@ services:
   mysql-payment:
     image: mysql:8.0
     environment:
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: paymentdb
       MYSQL_USER: payment_svc
-      MYSQL_PASSWORD: payment_pass
+      MYSQL_PASSWORD: ${PAYMENT_DB_PASS}
     ports:
       - "3310:3306"
     volumes:
@@ -209,7 +209,7 @@ services:
       SERVER_PORT: 8084
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql-payment:3306/paymentdb?useSSL=false&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: payment_svc
-      SPRING_DATASOURCE_PASSWORD: payment_pass
+      SPRING_DATASOURCE_PASSWORD: ${PAYMENT_DB_PASS}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak:8080/realms/momo-realm
     depends_on:
@@ -223,10 +223,10 @@ services:
   mysql-inventory:
     image: mysql:8.0
     environment:
-      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: inventorydb
       MYSQL_USER: inventory_svc
-      MYSQL_PASSWORD: inventory_pass
+      MYSQL_PASSWORD: ${INVENTORY_DB_PASS}
     ports:
       - "3311:3306"
     volumes:
@@ -243,7 +243,7 @@ services:
       SERVER_PORT: 8085
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql-inventory:3306/inventorydb?useSSL=false&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: inventory_svc
-      SPRING_DATASOURCE_PASSWORD: inventory_pass
+      SPRING_DATASOURCE_PASSWORD: ${INVENTORY_DB_PASS}
       SPRING_DATA_REDIS_HOST: redis
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://keycloak:8080/realms/momo-realm
@@ -291,7 +291,7 @@ services:
     ports:
       - "3000:3000"
     environment:
-      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD}
       GF_SECURITY_ADMIN_USER: admin
     volumes:
       - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro

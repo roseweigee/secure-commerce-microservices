@@ -5,18 +5,6 @@
 # =============================================================
 
 ---
-# 1. Secret - DB 帳密
-apiVersion: v1
-kind: Secret
-metadata:
-  name: keycloak-db-secret
-  namespace: momo-system
-type: Opaque
-stringData:
-  POSTGRES_PASSWORD: keycloak_secret
-  KC_DB_PASSWORD: keycloak_secret
-
----
 # 2. PersistentVolumeClaim - DB 資料持久化
 apiVersion: v1
 kind: PersistentVolumeClaim

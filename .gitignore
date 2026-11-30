@@ -4,3 +4,6 @@
 
 # IntelliJ build output
 out/
+
+# Local secrets for docker compose
+.env

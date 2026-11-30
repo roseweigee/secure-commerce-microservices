@@ -114,6 +114,7 @@ jobs:
         run: |
           docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest \
             detect --source /repo --redact --verbose \
+            --gitleaks-ignore-path /repo/.gitleaksignore \
             --report-format json --report-path /repo/gitleaks-report.json \
             --exit-code "$FAIL_ON_FINDINGS"
       - uses: actions/upload-artifact@v4
