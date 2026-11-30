@@ -38,7 +38,7 @@ spec:
             - name: ghcr-secret
       containers:
         - name: user-service
-          image: ghcr.io/roseweigee/momo-microservices/user-service:cc932b3
+          image: ghcr.io/roseweigee/secure-commerce-microservices/user-service:7c48f39
           imagePullPolicy: Always
           ports:
             - containerPort: 8081
