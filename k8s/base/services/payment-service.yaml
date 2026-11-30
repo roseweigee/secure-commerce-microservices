@@ -34,7 +34,7 @@ spec:
               echo "mysql-payment ready!"
       containers:
         - name: payment-service
-          image: ghcr.io/roseweigee/momo-microservices/payment-service:b94b681
+          image: ghcr.io/roseweigee/secure-commerce-microservices/payment-service:fd317a5
           imagePullPolicy: Always
           ports:
             - containerPort: 8084
