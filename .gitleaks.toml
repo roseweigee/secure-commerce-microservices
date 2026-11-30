@@ -1,0 +1,9 @@
+# Gitleaks config: default rules + one allowlist.
+# SealedSecret files contain only ciphertext that the in-cluster controller can decrypt,
+# so their high-entropy encryptedData values are false positives.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "SealedSecrets hold ciphertext only"
+paths = ['''(^|/)sealed-secrets?\.yaml$''']
