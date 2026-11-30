@@ -42,15 +42,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Trivy dependencies + K8s/Dockerfile config
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          scan-type: fs
-          scan-ref: .
-          scanners: vuln,misconfig
-          severity: HIGH,CRITICAL
-          format: table
-          output: trivy-fs-report.txt
-          exit-code: ${{ env.FAIL_ON_FINDINGS }}
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src aquasec/trivy:latest \
+            fs --scanners vuln,misconfig --severity HIGH,CRITICAL \
+            --format table --output /src/trivy-fs-report.txt \
+            --exit-code "$FAIL_ON_FINDINGS" .
       - name: Show report
         if: always()
         run: cat trivy-fs-report.txt
@@ -78,14 +74,12 @@ jobs:
       - name: Build image
         run: docker build -t local/${{ matrix.service }}:scan ./${{ matrix.service }}
       - name: Trivy image scan
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: local/${{ matrix.service }}:scan
-          severity: HIGH,CRITICAL
-          ignore-unfixed: true
-          format: table
-          output: trivy-image-${{ matrix.service }}.txt
-          exit-code: ${{ env.FAIL_ON_FINDINGS }}
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$PWD:/out" aquasec/trivy:latest \
+            image --severity HIGH,CRITICAL --ignore-unfixed \
+            --format table --output /out/trivy-image-${{ matrix.service }}.txt \
+            --exit-code "$FAIL_ON_FINDINGS" local/${{ matrix.service }}:scan
       - name: Show report
         if: always()
         run: cat trivy-image-${{ matrix.service }}.txt
