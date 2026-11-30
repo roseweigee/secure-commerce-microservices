@@ -36,7 +36,7 @@ spec:
             - name: ghcr-secret
       containers:
         - name: shipping-service
-          image: ghcr.io/roseweigee/momo-microservices/shipping-service:latest
+          image: ghcr.io/roseweigee/secure-commerce-microservices/shipping-service:f90c0e0
           imagePullPolicy: Always
           ports:
             - containerPort: 8083
