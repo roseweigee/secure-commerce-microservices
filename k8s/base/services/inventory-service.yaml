@@ -35,7 +35,7 @@ spec:
               echo "All deps ready!"
       containers:
         - name: inventory-service
-          image: ghcr.io/roseweigee/secure-commerce-microservices/inventory-service:7c48f39
+          image: ghcr.io/roseweigee/secure-commerce-microservices/inventory-service:f90c0e0
           imagePullPolicy: Always
           ports:
             - containerPort: 8085
