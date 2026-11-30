@@ -137,7 +137,7 @@ jobs:
           git add k8s/base/services/user-service.yaml
           git diff --staged --quiet && exit 0
           git commit -m "ci: update user-service image to ${GITHUB_SHA::7} [skip ci]"
-          git push
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; echo "push rejected, retry $i"; sleep $((RANDOM % 5 + 2)); done
 
   # ── Job 3: order-service ────────────────────────
   build-order-service:
@@ -200,7 +200,7 @@ jobs:
           git add k8s/base/services/order-service.yaml
           git diff --staged --quiet && exit 0
           git commit -m "ci: update order-service image to ${GITHUB_SHA::7} [skip ci]"
-          git push
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; echo "push rejected, retry $i"; sleep $((RANDOM % 5 + 2)); done
 
   # ── Job 4: shipping-service ─────────────────────
   build-shipping-service:
@@ -263,7 +263,7 @@ jobs:
           git add k8s/base/services/shipping-service.yaml
           git diff --staged --quiet && exit 0
           git commit -m "ci: update shipping-service image to ${GITHUB_SHA::7} [skip ci]"
-          git push
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; echo "push rejected, retry $i"; sleep $((RANDOM % 5 + 2)); done
 
   # ── Job 5: payment-service ──────────────────────
   build-payment-service:
@@ -314,7 +314,7 @@ jobs:
           git add k8s/base/services/payment-service.yaml
           git diff --staged --quiet && exit 0
           git commit -m "ci: update payment-service image to ${GITHUB_SHA::7} [skip ci]"
-          git push
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; echo "push rejected, retry $i"; sleep $((RANDOM % 5 + 2)); done
 
   # ── Job 6: inventory-service ─────────────────────
   build-inventory-service:
@@ -365,7 +365,7 @@ jobs:
           git add k8s/base/services/inventory-service.yaml
           git diff --staged --quiet && exit 0
           git commit -m "ci: update inventory-service image to ${GITHUB_SHA::7} [skip ci]"
-          git push
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; echo "push rejected, retry $i"; sleep $((RANDOM % 5 + 2)); done
 
   # ── Job 7: box-calculation-service ───────────────
   build-box-calculation-service:
@@ -416,4 +416,4 @@ jobs:
           git add k8s/base/services/box-calculation-service.yaml
           git diff --staged --quiet && exit 0
           git commit -m "ci: update box-calculation-service image to ${GITHUB_SHA::7} [skip ci]"
-          git push
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push && break; echo "push rejected, retry $i"; sleep $((RANDOM % 5 + 2)); done
